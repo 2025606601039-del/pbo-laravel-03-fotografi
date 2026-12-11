@@ -11,7 +11,7 @@
         <div class="col-md-6">
             <label for="specialty" class="form-label">Spesialisasi</label>
             <select id="specialty" name="specialty" class="form-select" required>
-                @php($specialties = ['wedding' => 'Pernikahan', 'produk' => 'Foto produk', 'video' => 'Video'])
+                @php($specialties = ['wedding' => 'Pernikahan & video highlight', 'produk' => 'Foto produk & video pendek', 'video' => 'Videografi'])
                 @if ($photographer->specialty && !array_key_exists($photographer->specialty, $specialties))
                     <option value="{{ $photographer->specialty }}" @selected(old('specialty', $photographer->specialty) === $photographer->specialty)>{{ $photographer->specialty }}</option>
                 @endif

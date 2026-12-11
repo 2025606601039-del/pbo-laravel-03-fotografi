@@ -3,7 +3,7 @@
 @section('title', 'Buat Pemesanan')
 
 @section('content')
-    <div class="mb-4"><h1 class="h2 mb-1">Buat Pemesanan</h1><p class="text-secondary mb-0">Harga dan DP akan dihitung ulang oleh sistem berdasarkan paket domain.</p></div>
+    <div class="mb-4"><h1 class="h2 mb-1"><i class="bi bi-calendar-plus-fill text-primary me-2"></i>Buat Pemesanan</h1><p class="text-secondary mb-0">Harga dan DP akan dihitung ulang oleh sistem berdasarkan paket domain.</p></div>
     <div class="card border-0 shadow-sm"><div class="card-body p-4">
         <form method="POST" action="{{ route('dashboard.bookings.store') }}">
             @csrf
@@ -61,7 +61,7 @@
                 </div>
             </div>
             <div class="d-flex gap-2 mt-4">
-                <button class="btn btn-primary" @disabled($photographers->isEmpty() || $packages->isEmpty())>Simpan Pemesanan</button>
+                <button class="btn btn-primary" @disabled($photographers->isEmpty() || $packages->isEmpty())><i class="bi bi-check2-circle me-2"></i>Simpan Pemesanan</button>
                 <a href="{{ route('dashboard.bookings.index') }}" class="btn btn-outline-secondary">Batal</a>
             </div>
         </form>

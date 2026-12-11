@@ -26,7 +26,7 @@
                         <input id="remember" name="remember" type="checkbox" class="form-check-input">
                         <label for="remember" class="form-check-label">Ingat saya</label>
                     </div>
-                    <button class="btn btn-primary w-100">Masuk ke dashboard</button>
+                    <button class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right me-2"></i>Masuk ke dashboard</button>
                 </form>
             </div>
         </div>

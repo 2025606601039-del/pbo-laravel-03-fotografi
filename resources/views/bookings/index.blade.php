@@ -4,8 +4,8 @@
 
 @section('content')
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div><h1 class="h2 mb-1">Jadwal &amp; Pemesanan</h1><p class="text-secondary mb-0">Cari jadwal dan kelola pusat informasi pemesanan.</p></div>
-        <a href="{{ route('dashboard.bookings.create') }}" class="btn btn-primary">Buat Pemesanan</a>
+        <div><h1 class="h2 mb-1"><i class="bi bi-calendar2-week-fill text-primary me-2"></i>Jadwal &amp; Pemesanan</h1><p class="text-secondary mb-0">Cari jadwal dan kelola pusat informasi pemesanan.</p></div>
+        <a href="{{ route('dashboard.bookings.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>Buat Pemesanan</a>
     </div>
 
     <form method="GET" action="{{ route('dashboard.bookings.index') }}" class="card border-0 shadow-sm mb-4">
@@ -33,13 +33,13 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="col-md-1 d-grid"><button class="btn btn-outline-primary">Filter</button></div>
+                <div class="col-md-1 d-grid"><button class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Filter</button></div>
             </div>
             <a href="{{ route('dashboard.bookings.index') }}" class="small d-inline-block mt-2">Hapus filter</a>
         </div>
     </form>
 
-    <div class="card border-0 shadow-sm">
+    <div class="card border-0 shadow-sm table-shell">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light"><tr><th>Tanggal</th><th>Pemesanan</th><th>Paket</th><th>Fotografer</th><th>Harga domain</th><th>Belum dibayar</th><th>Status</th></tr></thead>
@@ -51,7 +51,7 @@
                         <tr>
                             <td>{{ $booking->session_date->format('d M Y') }}<br><span class="small text-secondary">{{ substr($booking->start_time, 0, 5) }}–{{ substr($booking->end_time, 0, 5) }}</span></td>
                             <td><a href="{{ route('dashboard.bookings.show', $booking) }}" class="fw-semibold text-decoration-none">{{ $booking->client_name }}</a><br><span class="small text-secondary">{{ $booking->booking_code }}</span></td>
-                            <td>{{ $booking->mediaPackage->name }}</td>
+                            <td><span class="badge badge-category category-{{ $domain->packageCategory() }}">{{ $domain->packageCategory() === 'wedding' ? 'Wedding' : 'Product Shoot' }}</span><br><span class="small">{{ $booking->mediaPackage->name }}</span></td>
                             <td>{{ $booking->photographer->name }}</td>
                             <td>Rp {{ number_format($domain->calculateTotalPrice(), 0, ',', '.') }}</td>
                             <td>Rp {{ number_format($remaining, 0, ',', '.') }}</td>

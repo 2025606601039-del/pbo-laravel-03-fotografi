@@ -27,13 +27,13 @@ class WeddingPackage extends MediaPackage implements WatermarkInterface
     public function calculateTotalPrice(): int
     {
         return $this->basePrice
-            + ($this->secondShooter ? 1_500_000 : 0)
-            + ($this->includeDrone ? 1_000_000 : 0);
+            + ($this->secondShooter ? 700_000 : 0)
+            + ($this->includeDrone ? 500_000 : 0);
     }
 
     public function deliverables(): array
     {
-        $deliverables = ['Album cetak', 'Galeri online'];
+        $deliverables = ['Album cetak', 'Galeri online', 'Video highlight pernikahan'];
 
         if ($this->secondShooter) {
             $deliverables[] = 'Dokumentasi oleh fotografer kedua';

@@ -5,14 +5,14 @@
 @section('content')
     <div class="mb-4">
         <p class="section-eyebrow mb-2">Demo presentasi</p>
-        <h1 class="display-6 mb-1">Arsitektur PBO dalam aksi</h1>
+        <h1 class="display-6 mb-1"><i class="bi bi-diagram-3-fill text-primary me-2"></i>Arsitektur PBO dalam aksi</h1>
         <p class="text-secondary mb-0">WeddingPackage dan ProductShootPackage menerapkan kontrak MediaPackage dengan aturan harga, deliverables, dan watermark yang berbeda.</p>
     </div>
 
     <div class="row g-3 mb-4">
         <div class="col-lg-6">
             <article class="card h-100"><div class="card-body p-4">
-                <span class="badge badge-gold mb-3">Abstraksi &amp; pewarisan</span>
+                <span class="badge badge-gold mb-3"><i class="bi bi-bezier2 me-1"></i>Abstraksi &amp; pewarisan</span>
                 <h2 class="h5">MediaPackage <small class="text-secondary">(abstract)</small></h2>
                 <p class="text-secondary">Menetapkan kontrak bersama untuk kalkulasi harga, DP, deliverables, kategori, dan kuota revisi.</p>
                 <div class="pbo-code p-3">abstract calculateTotalPrice(): int<br>abstract deliverables(): array<br>abstract packageCategory(): string</div>
@@ -51,7 +51,7 @@
                                 <h2 class="h4 mt-2 mb-1">{{ $record->name }}</h2>
                                 <span class="small text-secondary">{{ $record->code }}</span>
                             </div>
-                            <i class="bi {{ $domain->packageCategory() === 'wedding' ? 'bi-heart' : 'bi-box-seam' }} fs-2 text-warning"></i>
+                            <i class="bi {{ $domain->packageCategory() === 'wedding' ? 'bi-heart' : 'bi-box-seam' }} fs-2 package-category-icon category-{{ $domain->packageCategory() }}"></i>
                         </div>
                         <div class="row g-2 mb-3">
                             <div class="col-6"><div class="rounded bg-light p-3"><span class="small text-secondary d-block">Harga polymorphic</span><strong>Rp {{ number_format($domain->calculateTotalPrice(), 0, ',', '.') }}</strong></div></div>
@@ -67,7 +67,7 @@
                                 <span class="small text-secondary d-block">WatermarkInterface · {{ $domain->watermarkLayout() }}</span>
                                 <strong>{{ $item['watermark'] }}</strong>
                             </div>
-                            <span class="badge watermark-state" data-watermarked="{{ $domain->shouldApplyWatermark('preview_ready') ? 'true' : 'false' }}">
+                            <span class="badge badge-status watermark-state {{ $domain->shouldApplyWatermark('preview_ready') ? 'status-revision' : 'status-paid_off' }}" data-watermarked="{{ $domain->shouldApplyWatermark('preview_ready') ? 'true' : 'false' }}">
                                 {{ $domain->shouldApplyWatermark('preview_ready') ? 'Watermark aktif' : 'Tanpa watermark' }}
                             </span>
                         </div>
@@ -87,8 +87,8 @@
             const isPaid = this.value === 'paid_off';
             document.querySelectorAll('.watermark-state').forEach((badge) => {
                 badge.textContent = isPaid ? 'Tanpa watermark' : 'Watermark aktif';
-                badge.classList.toggle('text-bg-success', isPaid);
-                badge.classList.toggle('badge-gold', !isPaid);
+                badge.classList.toggle('status-paid_off', isPaid);
+                badge.classList.toggle('status-revision', !isPaid);
             });
         });
     </script>

@@ -12,9 +12,10 @@ class MediaPackageDomainTest extends TestCase
     {
         $package = new WeddingPackage('Wedding Lengkap', 3_500_000, 8, 3, true, true);
 
-        $this->assertSame(6_000_000, $package->calculateTotalPrice());
-        $this->assertSame(1_800_000, $package->calculateDownPayment());
+        $this->assertSame(4_700_000, $package->calculateTotalPrice());
+        $this->assertSame(1_410_000, $package->calculateDownPayment());
         $this->assertSame('wedding', $package->packageCategory());
+        $this->assertContains('Video highlight pernikahan', $package->deliverables());
         $this->assertContains('Dokumentasi oleh fotografer kedua', $package->deliverables());
         $this->assertContains('Foto dan video udara dengan drone', $package->deliverables());
     }
@@ -23,9 +24,10 @@ class MediaPackageDomainTest extends TestCase
     {
         $package = new ProductShootPackage('Katalog Produk', 1_200_000, 4, 2, 15, true);
 
-        $this->assertSame(1_975_000, $package->calculateTotalPrice());
-        $this->assertSame(592_500, $package->calculateDownPayment());
+        $this->assertSame(1_475_000, $package->calculateTotalPrice());
+        $this->assertSame(442_500, $package->calculateDownPayment());
         $this->assertSame('product_shoot', $package->packageCategory());
+        $this->assertContains('Video pendek produk untuk promosi', $package->deliverables());
         $this->assertContains('Setup pencahayaan studio', $package->deliverables());
     }
 

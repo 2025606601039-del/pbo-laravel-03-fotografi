@@ -32,13 +32,13 @@ class ProductShootPackage extends MediaPackage implements WatermarkInterface
     public function calculateTotalPrice(): int
     {
         return $this->basePrice
-            + (75_000 * max(0, $this->skuCount - 10))
-            + ($this->studioLighting ? 400_000 : 0);
+            + (25_000 * max(0, $this->skuCount - 10))
+            + ($this->studioLighting ? 150_000 : 0);
     }
 
     public function deliverables(): array
     {
-        $deliverables = ['Foto katalog bersih', 'Foto dengan variasi angle'];
+        $deliverables = ['Foto katalog bersih', 'Foto dengan variasi angle', 'Video pendek produk untuk promosi'];
 
         if ($this->studioLighting) {
             $deliverables[] = 'Setup pencahayaan studio';

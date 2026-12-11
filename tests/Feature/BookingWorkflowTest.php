@@ -63,8 +63,8 @@ class BookingWorkflowTest extends TestCase
 
         $booking = Booking::firstOrFail();
         $response->assertRedirect(route('dashboard.bookings.show', $booking));
-        $this->assertSame(2_500_000, $booking->total_price);
-        $this->assertSame(750_000, $booking->down_payment_amount);
+        $this->assertSame(1_700_000, $booking->total_price);
+        $this->assertSame(510_000, $booking->down_payment_amount);
     }
 
     public function test_first_preview_is_watermarked_and_moves_scheduled_booking_to_preview_ready(): void
@@ -165,6 +165,7 @@ class BookingWorkflowTest extends TestCase
             ->assertDownload('preview.jpg');
         $this->get(route('dashboard.bookings.show', $booking))
             ->assertOk()
+            ->assertSee('LUNAS • FILE BERSIH SIAP UNDUH')
             ->assertSee('Unduh file bersih');
     }
 

@@ -52,11 +52,11 @@
         <legend class="float-none w-auto px-2 fs-6">Opsi pernikahan</legend>
         <div class="form-check">
             <input id="second_shooter" name="second_shooter" value="1" type="checkbox" class="form-check-input" @checked($secondShooter)>
-            <label for="second_shooter" class="form-check-label">Fotografer kedua (+Rp 1.500.000)</label>
+            <label for="second_shooter" class="form-check-label">Fotografer kedua (+Rp 700.000)</label>
         </div>
         <div class="form-check mt-2">
             <input id="include_drone" name="include_drone" value="1" type="checkbox" class="form-check-input" @checked($includeDrone)>
-            <label for="include_drone" class="form-check-label">Dokumentasi drone (+Rp 1.000.000)</label>
+            <label for="include_drone" class="form-check-label">Dokumentasi drone (+Rp 500.000)</label>
         </div>
     </fieldset>
 
@@ -65,11 +65,11 @@
         <div class="mb-3">
             <label for="sku_count" class="form-label">Jumlah SKU</label>
             <input id="sku_count" name="sku_count" type="number" min="1" value="{{ $skuCount }}" class="form-control">
-            <div class="form-text">Biaya tambahan Rp 75.000 per SKU setelah 10 SKU.</div>
+            <div class="form-text">Biaya tambahan Rp 25.000 per SKU setelah 10 SKU.</div>
         </div>
         <div class="form-check">
             <input id="studio_lighting" name="studio_lighting" value="1" type="checkbox" class="form-check-input" @checked($studioLighting)>
-            <label for="studio_lighting" class="form-check-label">Setup pencahayaan studio (+Rp 400.000)</label>
+            <label for="studio_lighting" class="form-check-label">Setup pencahayaan studio (+Rp 150.000)</label>
         </div>
     </fieldset>
 

@@ -7,6 +7,8 @@ use App\Models\MediaPackage;
 use App\Models\Photographer;
 use App\Models\PreviewGallery;
 use App\Models\User;
+use App\Domain\Packages\MediaPackageResolver;
+use Database\Seeders\FotografiSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -21,10 +23,57 @@ class StudioExperienceTest extends TestCase
 
         $this->get(route('home'))
             ->assertOk()
+            ->assertSee('Lensa Rasa Studio')
+            ->assertSee('Sistem Pemesanan Jasa Fotografi &amp; Videografi', false)
+            ->assertSee('Foto yang terasa dekat')
+            ->assertSee('video highlight')
+            ->assertSee('video pendek produk')
             ->assertSee($package->name)
             ->assertSee('Foto katalog bersih')
+            ->assertSee('Video pendek produk untuk promosi')
             ->assertSee('DP 30%')
             ->assertSee(route('public.bookings.store'));
+    }
+
+    public function test_seeded_packages_and_example_bookings_use_the_local_prices(): void
+    {
+        $this->seed(FotografiSeeder::class);
+
+        $resolver = app(MediaPackageResolver::class);
+        $expectedPackages = [
+            'WED-INT-01' => ['Wedding Intimate', 1_500_000, 1_500_000, 450_000, 4, 2],
+            'WED-FULL-01' => ['Wedding Full Day', 2_500_000, 3_200_000, 960_000, 8, 3],
+            'PRO-CAT-01' => ['Katalog Produk UMKM Basic', 350_000, 350_000, 105_000, 2, 2],
+            'PRO-SOC-01' => ['Katalog Produk Pro Studio', 500_000, 900_000, 270_000, 4, 3],
+        ];
+
+        foreach ($expectedPackages as $code => [$name, $basePrice, $totalPrice, $deposit, $duration, $revisions]) {
+            $record = MediaPackage::where('code', $code)->firstOrFail();
+            $domain = $resolver->resolve($record);
+
+            $this->assertSame($name, $record->name);
+            $this->assertSame($basePrice, $record->base_price);
+            $this->assertSame($duration, $record->duration_hours);
+            $this->assertSame($revisions, $record->max_revisions);
+            $this->assertSame($totalPrice, $domain->calculateTotalPrice());
+            $this->assertSame($deposit, $domain->calculateDownPayment());
+        }
+
+        $this->assertDatabaseHas('bookings', [
+            'booking_code' => 'BK-2026-001',
+            'total_price' => 1_500_000,
+            'down_payment_amount' => 450_000,
+        ]);
+        $this->assertDatabaseHas('bookings', [
+            'booking_code' => 'BK-2026-002',
+            'total_price' => 350_000,
+            'down_payment_amount' => 105_000,
+        ]);
+        $this->assertDatabaseHas('bookings', [
+            'booking_code' => 'BK-2026-003',
+            'total_price' => 3_200_000,
+            'down_payment_amount' => 960_000,
+        ]);
     }
 
     public function test_public_booking_confirms_dp_and_can_be_tracked_with_its_code(): void

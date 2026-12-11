@@ -1,6 +1,6 @@
 @extends('layouts.client')
 
-@section('title', 'Konfirmasi Booking')
+@section('title', 'Konfirmasi Pemesanan')
 
 @section('content')
     <section class="section-space">
@@ -11,10 +11,10 @@
                         <div class="benefit-icon mx-auto mb-3"><i class="bi bi-check2-circle"></i></div>
                         <p class="section-eyebrow mb-2">Pemesanan diterima</p>
                         <h1 class="display-6 mb-2">Terima kasih, {{ $booking->client_name }}.</h1>
-                        <p class="text-secondary">Simpan kode booking ini untuk memantau progres sesi Anda.</p>
+                        <p class="text-secondary">Simpan kode pemesanan ini untuk melihat perkembangannya nanti.</p>
                     </div>
                     <div class="rounded-4 bg-light p-4 text-center mb-4">
-                        <span class="small text-secondary d-block mb-1">Kode booking Anda</span>
+                        <span class="small text-secondary d-block mb-1">Kode pemesanan</span>
                         <strong class="h3 font-monospace">{{ $booking->booking_code }}</strong>
                     </div>
                     <div class="row g-3 mb-4">
@@ -33,8 +33,8 @@
                         </ol>
                     </div>
                     <div class="d-flex flex-wrap justify-content-center gap-2">
-                        <a href="{{ route('booking.check', ['booking_code' => $booking->booking_code]) }}" class="btn btn-primary">Cek progres booking</a>
-                        <a href="{{ route('home') }}" class="btn btn-outline-secondary">Kembali ke beranda</a>
+                        <a href="{{ route('booking.check', ['booking_code' => $booking->booking_code]) }}" class="btn btn-primary">Cek pemesanan</a>
+                        <a href="{{ route('home') }}" class="btn btn-outline-secondary">Kembali ke halaman studio</a>
                     </div>
                 </div>
             </div>

@@ -9,6 +9,7 @@
         $watermarkLayout = $domainPackage instanceof \App\Domain\Contracts\WatermarkInterface
             ? $domainPackage->watermarkLayout()
             : '';
+        $galleryCategory = $domainPackage->packageCategory() === 'wedding' ? 'gallery-wedding' : 'gallery-product';
         $canRequestRevision = !in_array($booking->status, ['paid_off', 'cancelled'], true)
             && $remainingRevisions > 0;
         $canRecordPayment = !in_array($booking->status, ['paid_off', 'cancelled'], true)
@@ -18,7 +19,7 @@
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
         <div>
             <a href="{{ route('dashboard.bookings.index') }}" class="small text-decoration-none">&larr; Kembali ke pemesanan</a>
-            <h1 class="h2 mt-2 mb-1">{{ $booking->client_name }}</h1>
+            <h1 class="h2 mt-2 mb-1"><i class="bi bi-person-circle text-primary me-2"></i>{{ $booking->client_name }}</h1>
             <p class="text-secondary mb-0">{{ $booking->booking_code }} · <span class="badge badge-status status-{{ $booking->status }}">{{ str_replace('_', ' ', ucfirst($booking->status)) }}</span></p>
         </div>
         <div class="text-md-end">
@@ -30,7 +31,7 @@
     <div class="row g-3">
         <div class="col-lg-7">
             <section class="card border-0 shadow-sm mb-3">
-                <div class="card-header bg-white"><h2 class="h5 mb-0">Ringkasan sesi</h2></div>
+                <div class="card-header"><h2 class="h5 mb-0"><i class="bi bi-card-list me-2 text-primary"></i>Ringkasan sesi</h2></div>
                 <div class="card-body">
                     <dl class="row mb-0">
                         <dt class="col-sm-4">Tanggal &amp; waktu</dt><dd class="col-sm-8">{{ $booking->session_date->format('d M Y') }}, {{ substr($booking->start_time, 0, 5) }}–{{ substr($booking->end_time, 0, 5) }}</dd>
@@ -48,8 +49,8 @@
             </section>
 
             <section class="card border-0 shadow-sm mb-3">
-                <div class="card-header bg-white d-flex justify-content-between align-items-center gap-2">
-                    <h2 class="h5 mb-0">Galeri preview</h2>
+                <div class="card-header d-flex justify-content-between align-items-center gap-2">
+                    <h2 class="h5 mb-0"><i class="bi bi-images me-2 text-primary"></i>Galeri preview</h2>
                     @if ($booking->status !== 'paid_off')
                         <span class="small text-secondary">Watermark: {{ $watermarkLayout === 'corner_signature' ? 'tanda sudut' : 'pola diagonal' }}</span>
                     @endif
@@ -66,45 +67,57 @@
                                 <label for="preview_image" class="form-label">Gambar (JPG, PNG, WebP · maks. 4 MB)</label>
                                 <input id="preview_image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" required>
                             </div>
-                            <div class="col-md-2 d-grid"><button class="btn btn-primary">Unggah</button></div>
+                            <div class="col-md-2 d-grid">                            <button class="btn btn-primary"><i class="bi bi-cloud-arrow-up-fill me-1"></i>Unggah</button></div>
                         </div>
                     </form>
 
-                    @forelse ($booking->previewGalleries as $gallery)
-                        <article class="{{ !$loop->last ? 'border-bottom pb-4 mb-4' : '' }}">
-                            <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
-                                <div><h3 class="h6 mb-1">{{ $gallery->title }}</h3><span class="small text-secondary">Diunggah {{ $gallery->uploaded_at->format('d M Y H:i') }}</span></div>
-                                @if ($booking->status === 'paid_off')
-                                    <a href="{{ route('dashboard.bookings.previews.download', [$booking, $gallery]) }}" class="btn btn-sm btn-success">Unduh file bersih</a>
-                                @else
-                                    <span class="badge text-bg-warning">Preview ber-watermark</span>
-                                @endif
-                            </div>
-                            <div class="preview-stage {{ $watermarkLayout }}">
-                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($gallery->file_path) }}" alt="{{ $gallery->title }}" class="preview-image">
-                                @if ($gallery->is_watermarked && $booking->status !== 'paid_off')
-                                    @if ($watermarkLayout === 'corner_signature')
-                                        <div class="watermark-corner">{{ $gallery->watermark_text }}</div>
-                                    @else
-                                        <div class="watermark-grid" aria-label="{{ $gallery->watermark_text }}">
-                                            @for ($watermarkLine = 0; $watermarkLine < 6; $watermarkLine++)
-                                                <span>{{ $gallery->watermark_text }}</span>
-                                            @endfor
+                    <div class="row g-3">
+                        @forelse ($booking->previewGalleries as $gallery)
+                            <div class="col-md-6">
+                                <article class="gallery-card {{ $galleryCategory }}">
+                                    <div class="gallery-card-body">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                                            <div>
+                                                <h3 class="h6 mb-1">{{ $gallery->title }}</h3>
+                                                <span class="small text-secondary"><i class="bi bi-clock me-1"></i>{{ $gallery->uploaded_at->format('d M Y H:i') }}</span>
+                                            </div>
+                                            @if ($booking->status === 'paid_off')
+                                                <span class="paid-clean-banner"><i class="bi bi-patch-check-fill"></i>LUNAS • FILE BERSIH SIAP UNDUH</span>
+                                            @else
+                                                <span class="badge badge-status status-{{ $booking->status }}"><i class="bi bi-shield-lock-fill me-1"></i>PREVIEW BER-WATERMARK</span>
+                                            @endif
                                         </div>
-                                    @endif
-                                @endif
+                                        <div class="preview-stage {{ $watermarkLayout }}">
+                                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($gallery->file_path) }}" alt="{{ $gallery->title }}" class="preview-image">
+                                            @if ($gallery->is_watermarked && $booking->status !== 'paid_off')
+                                                @if ($watermarkLayout === 'corner_signature')
+                                                    <div class="watermark-corner"><i class="bi bi-patch-check-fill me-1"></i>{{ $gallery->watermark_text }}</div>
+                                                @else
+                                                    <div class="watermark-grid" aria-label="{{ $gallery->watermark_text }}">
+                                                        @for ($watermarkLine = 0; $watermarkLine < 6; $watermarkLine++)
+                                                            <span>{{ $gallery->watermark_text }}</span>
+                                                        @endfor
+                                                    </div>
+                                                @endif
+                                            @endif
+                                        </div>
+                                        @if ($booking->status === 'paid_off')
+                                            <a href="{{ route('dashboard.bookings.previews.download', [$booking, $gallery]) }}" class="btn btn-success btn-sm mt-3 w-100"><i class="bi bi-download me-2"></i>Unduh file bersih</a>
+                                        @endif
+                                    </div>
+                                </article>
                             </div>
-                        </article>
-                    @empty
-                        <p class="text-secondary mb-0">Belum ada preview. Unggah gambar untuk memulai alur galeri.</p>
-                    @endforelse
+                        @empty
+                            <div class="col-12"><p class="text-secondary mb-0">Belum ada preview. Unggah gambar untuk memulai alur galeri.</p></div>
+                        @endforelse
+                    </div>
                 </div>
             </section>
 
             <section class="card border-0 shadow-sm">
-                <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                    <h2 class="h5 mb-0">Revisi</h2>
-                    <span class="badge {{ $remainingRevisions > 0 ? 'text-bg-info' : 'text-bg-secondary' }}">Sisa kuota: {{ $remainingRevisions }}</span>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h2 class="h5 mb-0"><i class="bi bi-pencil-square me-2 text-primary"></i>Revisi</h2>
+                    <span class="badge badge-status {{ $remainingRevisions > 0 ? 'status-preview_ready' : 'status-cancelled' }}">Sisa kuota: {{ $remainingRevisions }}</span>
                 </div>
                 <div class="card-body">
                     @if ($canRequestRevision)
@@ -123,7 +136,7 @@
                                 <label for="revision_note" class="form-label">Catatan revisi</label>
                                 <textarea id="revision_note" name="request_note" rows="3" class="form-control" required>{{ old('request_note') }}</textarea>
                             </div>
-                            <button class="btn btn-outline-primary">Ajukan Revisi</button>
+                            <button class="btn btn-outline-primary"><i class="bi bi-send me-1"></i>Ajukan Revisi</button>
                         </form>
                     @elseif ($remainingRevisions === 0)
                         <p class="alert alert-secondary">Kuota revisi paket ini telah habis.</p>
@@ -134,7 +147,7 @@
                             <div class="d-flex justify-content-between gap-3">
                                 <div><strong>Revisi #{{ $revision->revision_number }}</strong><p class="mb-0 mt-1">{{ $revision->request_note }}</p></div>
                                 <div class="text-end">
-                                    <span class="badge text-bg-secondary">{{ ucfirst(str_replace('_', ' ', $revision->status)) }}</span>
+                                    <span class="badge badge-status status-{{ $revision->status }}">{{ ucfirst(str_replace('_', ' ', $revision->status)) }}</span>
                                     @if ($revision->status === 'requested')
                                         <form method="POST" action="{{ route('dashboard.bookings.revisions.update', [$booking, $revision]) }}" class="mt-2">
                                             @csrf
@@ -162,7 +175,7 @@
 
         <div class="col-lg-5">
             <section class="card border-0 shadow-sm">
-                <div class="card-header bg-white"><h2 class="h5 mb-0">Pembayaran &amp; pelunasan</h2></div>
+                <div class="card-header"><h2 class="h5 mb-0"><i class="bi bi-credit-card-2-front-fill me-2 text-primary"></i>Pembayaran &amp; pelunasan</h2></div>
                 <div class="card-body">
                     <div class="d-flex justify-content-between mb-2"><span>Total tagihan</span><strong>Rp {{ number_format($booking->total_price, 0, ',', '.') }}</strong></div>
                     <div class="d-flex justify-content-between mb-2"><span>Sudah dibayar</span><strong>Rp {{ number_format($paidTotal, 0, ',', '.') }}</strong></div>
@@ -195,7 +208,7 @@
                                 <label for="reference_code" class="form-label">Kode referensi unik</label>
                                 <input id="reference_code" name="reference_code" value="{{ old('reference_code') }}" class="form-control" required>
                             </div>
-                            <button class="btn btn-success w-100">Catat Pembayaran</button>
+                            <button class="btn btn-success w-100"><i class="bi bi-check2-circle me-2"></i>Catat Pembayaran</button>
                         </form>
                     @elseif ($booking->status === 'paid_off')
                         <div class="alert alert-success mt-3 mb-0">Pemesanan lunas. Unduhan file bersih tersedia pada setiap galeri.</div>
