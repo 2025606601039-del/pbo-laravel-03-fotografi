@@ -10,6 +10,7 @@ class Booking extends Model
 {
     protected $fillable = [
         'booking_code',
+        'user_id',
         'client_name',
         'client_phone',
         'media_package_id',
@@ -36,6 +37,11 @@ class Booking extends Model
     public function mediaPackage(): BelongsTo
     {
         return $this->belongsTo(MediaPackage::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function photographer(): BelongsTo

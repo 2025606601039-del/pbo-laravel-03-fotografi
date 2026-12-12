@@ -8,6 +8,28 @@
         <a href="{{ route('dashboard.packages.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>Tambah Paket</a>
     </div>
 
+    <form method="GET" action="{{ route('dashboard.packages.index') }}" class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label for="package-search" class="form-label">Cari paket</label>
+                    <input id="package-search" name="search" value="{{ $filters['search'] ?? '' }}" class="form-control" placeholder="Nama atau kode paket">
+                </div>
+                <div class="col-md-4">
+                    <label for="package-category" class="form-label">Kategori</label>
+                    <select id="package-category" name="category" class="form-select">
+                        <option value="">Semua kategori</option>
+                        @foreach ($categories as $value => $label)
+                            <option value="{{ $value }}" @selected(($filters['category'] ?? '') === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-2 d-grid"><button class="btn btn-outline-primary"><i class="bi bi-search me-1"></i>Cari</button></div>
+            </div>
+            <a href="{{ route('dashboard.packages.index') }}" class="small d-inline-block mt-2">Hapus filter</a>
+        </div>
+    </form>
+
     <div class="row g-3">
         @forelse ($packages as $item)
             @php($package = $item['record'])

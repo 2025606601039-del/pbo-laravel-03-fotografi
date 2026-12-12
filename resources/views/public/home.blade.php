@@ -41,6 +41,26 @@
                 </div>
                 <p class="text-secondary mb-0">DP sebesar 30% untuk mengamankan tanggal sesi.</p>
             </div>
+            <form method="GET" action="{{ route('home') }}" class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-6">
+                            <label for="catalog-search" class="form-label">Cari paket</label>
+                            <input id="catalog-search" name="search" value="{{ $filters['search'] ?? '' }}" class="form-control" placeholder="Nama paket">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="catalog-category" class="form-label">Kategori</label>
+                            <select id="catalog-category" name="category" class="form-select">
+                                <option value="">Semua kategori</option>
+                                @foreach ($categories as $value => $label)
+                                    <option value="{{ $value }}" @selected(($filters['category'] ?? '') === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-grid"><button class="btn btn-outline-primary"><i class="bi bi-search me-1"></i>Cari</button></div>
+                    </div>
+                </div>
+            </form>
             <div class="row g-3">
                 @forelse ($packages as $item)
                     @php($package = $item['record'])

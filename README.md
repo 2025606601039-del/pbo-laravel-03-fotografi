@@ -1,102 +1,138 @@
-# PBO Laravel 03 - Fotografi
+# 1. Nama & Deskripsi Aplikasi
 
-Aplikasi manajemen layanan fotografi untuk mata kuliah **Pemrograman
-Berorientasi Objek**, S1 Sistem dan Teknologi Informasi, FILKOM,
-Universitas Muhammadiyah Pringsewu.
+## Sistem Pemesanan Jasa Fotografi & Videografi — Lensa Rasa Studio
+
+Lensa Rasa Studio adalah aplikasi berbasis web untuk mengelola layanan fotografi dan videografi, mulai dari katalog paket dan pemesanan sesi hingga galeri pratinjau ber-watermark, revisi, pembayaran, serta laporan transaksi. Aplikasi dibuat sebagai proyek Tugas Besar Praktikum Pemrograman Berorientasi Objek dengan Laravel.
+
+# 2. Identitas Mahasiswa
 
 - **Nama:** Isnaini Maratu Choiriyah
-- **Proyek:** `pbo-laravel-03-fotografi`
-- **Stack:** Laravel 11, PHP 8.2, MySQL, Blade, Bootstrap 5.3.2 CDN
+- **NPM:** [Isi NPM Anda]
+- **Kelas:** [Isi Kelas Anda]
+- **Prodi:** S1 Sistem dan Teknologi Informasi - FILKOM UMPRI
 
-## Pemetaan konsep PBO
+# 3. Teknologi yang Digunakan
 
-| Konsep | Penerapan dalam proyek |
-| --- | --- |
-| Enkapsulasi | Properti paket dan aturan validasi harga/durasi direpresentasikan oleh kelas domain [MediaPackage](app/Domain/Packages/MediaPackage.php). |
-| Abstraksi | `MediaPackage` adalah kelas abstrak yang menetapkan kontrak `calculateTotalPrice()`, `deliverables()`, dan `packageCategory()`. |
-| Pewarisan | [WeddingPackage](app/Domain/Packages/WeddingPackage.php) dan [ProductShootPackage](app/Domain/Packages/ProductShootPackage.php) mewarisi aturan dasar paket. |
-| Polimorfisme | [MediaPackageResolver](app/Domain/Packages/MediaPackageResolver.php) menghasilkan tipe domain sesuai kategori paket; controller menghitung harga tanpa bergantung pada jenis konkretnya. |
-| Interface | [WatermarkInterface](app/Domain/Contracts/WatermarkInterface.php) menetapkan kontrak label, kebijakan, dan tata letak watermark untuk kedua jenis paket. |
-| Relasi objek | Model [Booking](app/Models/Booking.php) memiliki relasi ke paket, fotografer, preview, revisi, dan pembayaran. |
-| Transaksi | [BookingWorkflowController](app/Http/Controllers/BookingWorkflowController.php) membungkus perubahan revisi dan pembayaran dalam transaksi database. |
+- PHP 8.2
+- Laravel 11
+- MySQL
+- Bootstrap 5.3.2
 
-## Tahap 5 — UI studio, autentikasi, dan showcase PBO
+# 4. Daftar Fitur Aplikasi
 
-- Halaman publik `/` memuat profil studio, seluruh paket beserta deliverables domain, simulasi DP 30%, dan form pemesanan langsung.
-- Klien menerima kode booking dan instruksi pembayaran DP, lalu dapat melihat status, revisi, serta preview ber-watermark di `/cek-booking`.
-- Panel operasional di `/dashboard` mewajibkan login. Seed akun demo: `admin@studio.test` / `password`. Ganti kata sandi sebelum aplikasi dipublikasikan.
-- Halaman `/dashboard/pbo-showcase` mendemonstrasikan kalkulasi harga polymorphic dan kebijakan watermark dari paket aktif di database.
-- Google Fonts, Bootstrap Icons, dan Bootstrap dimuat melalui CDN; build Vite maupun Node.js tidak diperlukan.
+- Registrasi akun klien, login, dan logout.
+- Dua role terpisah: **Admin** dan **User/Klien**.
+- Dashboard admin untuk aktivitas studio dan dashboard klien untuk memantau pemesanan miliknya.
+- Operasi pengelolaan enam entitas utama: fotografer, paket media, pemesanan, galeri preview, revisi, dan pembayaran.
+- Validasi form, pengecekan bentrok jadwal, pembatasan kuota revisi, dan proteksi unduhan file bersih sampai pembayaran lunas.
+- Pencarian kata kunci serta filter kategori, status, dan tanggal pada katalog/pemesanan.
+- Laporan omzet, DP, piutang, rekap paket, detail transaksi, dan cetak laporan.
+- Dynamic watermark pada galeri preview yang dibuka setelah booking lunas.
+- Dua kategori paket domain: **WeddingPackage** dan **ProductShootPackage**.
 
-## Modul aplikasi
+# 5. Pemetaan Implementasi 14 Materi PBO
 
-- **Dashboard admin:** ringkasan paket, ketersediaan fotografer, sesi aktif, tagihan, dan jadwal berikutnya.
-- **Paket Foto:** CRUD paket Wedding dan Product Shoot; harga, DP, dan deliverables mengikuti kelas domain.
-- **Fotografer:** CRUD profil, spesialisasi, kontak, dan status.
-- **Jadwal & Pemesanan:** filter jadwal, validasi bentrok, dan detail booking.
-- **Alur booking:** upload preview dengan watermark, kuota dan status revisi, pencatatan DP/pelunasan, serta unduhan gambar bersih setelah lunas.
+| No. | Konsep PBO | Class, method, atau properti | Path implementasi |
+| ---: | --- | --- | --- |
+| 1 | Class dan objek | `WeddingPackage`, `ProductShootPackage`, objek hasil `MediaPackageResolver::resolve()` | `app/Domain/Packages/WeddingPackage.php`; `app/Domain/Packages/ProductShootPackage.php`; `app/Domain/Packages/MediaPackageResolver.php` |
+| 2 | Properti/atribut | Properti `name`, `basePrice`, `durationHours`, `maxRevisions` | `app/Domain/Packages/MediaPackage.php` |
+| 3 | Method dan tipe data | `calculateTotalPrice(): int`, `deliverables(): array`, `createBooking(): Booking` | `app/Domain/Packages/MediaPackage.php`; `app/Services/BookingService.php` |
+| 4 | Constructor | `MediaPackage::__construct()` dan constructor paket turunan | `app/Domain/Packages/MediaPackage.php`; `app/Domain/Packages/WeddingPackage.php`; `app/Domain/Packages/ProductShootPackage.php` |
+| 5 | Destructor | `MediaPackage::__destruct()` mencatat pelepasan objek ke log | `app/Domain/Packages/MediaPackage.php` |
+| 6 | Enkapsulasi | Properti `private`/`protected`, getter, `setBasePrice()`, `setMaxRevisions()` | `app/Domain/Packages/MediaPackage.php` |
+| 7 | Abstraksi | Abstract class `MediaPackage` dan kontrak method kalkulasi/deliverables | `app/Domain/Packages/MediaPackage.php` |
+| 8 | Pewarisan | `WeddingPackage` dan `ProductShootPackage` mewarisi `MediaPackage` | `app/Domain/Packages/WeddingPackage.php`; `app/Domain/Packages/ProductShootPackage.php` |
+| 9 | Polimorfisme | Resolver menghasilkan implementasi paket berdasarkan `package_type` | `app/Domain/Packages/MediaPackageResolver.php` |
+| 10 | Interface | `WatermarkInterface` diterapkan oleh kedua paket konkret | `app/Domain/Contracts/WatermarkInterface.php`; `app/Domain/Packages/WeddingPackage.php`; `app/Domain/Packages/ProductShootPackage.php` |
+| 11 | Trait | `FormatsRupiah::formatRupiah()` dan `generateReferenceCode()` | `app/Traits/FormatsRupiah.php`; `app/Domain/Packages/MediaPackage.php`; `app/Services/BookingService.php` |
+| 12 | Exception handling | `BookingConflictException`, `RevisionQuotaExceededException`, `PaymentOverlimitException` | `app/Exceptions/BookingConflictException.php`; `app/Exceptions/RevisionQuotaExceededException.php`; `app/Exceptions/PaymentOverlimitException.php` |
+| 13 | Relasi/asosiasi objek | Booking berelasi dengan user, paket, fotografer, preview, revisi, dan pembayaran | `app/Models/Booking.php`; `app/Models/User.php` |
+| 14 | Static, final, dan service layer | Resolver `final` dengan `availableCategories()` static; `calculateDownPayment()` final; proses bisnis di `BookingService` | `app/Domain/Packages/MediaPackageResolver.php`; `app/Domain/Packages/MediaPackage.php`; `app/Services/BookingService.php` |
 
-## Menjalankan di XAMPP dan Windows PowerShell
+# 6. Panduan Instalasi & Konfigurasi Database
 
-1. Jalankan Apache dan MySQL dari XAMPP.
-2. Buat database MySQL bernama `pbo_laravel_03_fotografi` melalui phpMyAdmin.
-3. Buka PowerShell dan masuk ke folder proyek:
+Panduan berikut menggunakan Windows PowerShell, XAMPP, dan MySQL lokal.
+
+1. Jalankan Apache dan MySQL melalui XAMPP.
+2. Clone repositori proyek dan masuk ke foldernya:
 
    ```powershell
+   Set-Location D:\xampp\htdocs
+   git clone https://github.com/<USERNAME>/pbo-laravel-03-fotografi.git
    Set-Location D:\xampp\htdocs\pbo-laravel-03-fotografi
    ```
 
-4. Pasang dependensi, siapkan `.env`, lalu buat application key:
+3. Pasang dependensi PHP dan buat konfigurasi lokal:
 
    ```powershell
-   composer install --no-blocking
+   composer install
    if (-not (Test-Path .env)) { Copy-Item .env.example .env }
    php artisan key:generate
    ```
 
-   `.env.example` telah memakai MySQL XAMPP (`root`, tanpa password) dan
-   database `pbo_laravel_03_fotografi`. Sesuaikan bila kredensial lokal berbeda.
-5. Siapkan tabel, contoh data, dan tautan storage:
+   Jika file `.env` sudah tersedia, jangan menimpanya; sesuaikan konfigurasi yang ada.
 
-   ```powershell
-   php artisan storage:link
-   php artisan migrate:fresh --seed
+4. Buat database MySQL `pbo_laravel_03_fotografi` melalui phpMyAdmin. Pastikan bagian database di `.env` menunjuk ke database tersebut:
+
+   ```dotenv
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=pbo_laravel_03_fotografi
+   DB_USERNAME=root
+   DB_PASSWORD=
    ```
 
-6. Jalankan aplikasi:
+5. Migrasikan tabel, isi data demo, dan siapkan akses file publik:
+
+   ```powershell
+   php artisan migrate:fresh --seed
+   php artisan storage:link
+   ```
+
+   Perintah `migrate:fresh` menghapus tabel aplikasi pada database yang dipilih sebelum membuatnya kembali. Pastikan database yang dipakai adalah database lokal untuk proyek ini.
+
+6. Jalankan server pengembangan:
 
    ```powershell
    php artisan serve
    ```
 
-   Buka `http://127.0.0.1:8000`. Bootstrap dimuat melalui CDN sehingga tidak
-   perlu menjalankan Vite atau Node.js.
+   Buka `http://127.0.0.1:8000`. Bootstrap 5.3.2 dimuat melalui CDN.
 
-### Menjalankan pengujian
+**Akun demo**
 
-```powershell
-php artisan test
-```
+| Role | Email | Kata sandi |
+| --- | --- | --- |
+| Admin | `admin@studio.test` | `password` |
+| User/Klien | `klien@studio.test` | `password` |
 
-Tes menggunakan SQLite in-memory agar tidak mengubah database MySQL lokal.
+Jalankan pengujian dengan `php artisan test`. Pengujian menggunakan database SQLite in-memory dan tidak memerlukan database MySQL lokal.
 
-> Composer 2.11 melaporkan advisori keamanan pada dependensi Laravel 11 yang
-> diminta untuk proyek pembelajaran ini. Opsi `--no-blocking` memungkinkan
-> instalasi; tinjau advisori sebelum aplikasi digunakan secara publik.
+# 7. Screenshot Tampilan Aplikasi
 
-## Perintah GitHub (PowerShell)
+Simpan gambar aplikasi di folder `docs/screenshots/`, lalu ganti nama berkas slot berikut bila diperlukan.
 
-Jika folder belum menjadi repositori Git, jalankan inisialisasi berikut dan
-ganti `NAMA-USER` dengan pemilik repositori GitHub. Jika remote `origin` sudah
-disiapkan, lewati inisialisasi dan penambahan remote.
+### Halaman Katalog
 
-```powershell
-Set-Location D:\xampp\htdocs\pbo-laravel-03-fotografi
-git init
-git branch -M main
-$GitHubUser = "NAMA-USER"
-git remote add origin "https://github.com/$GitHubUser/pbo-laravel-03-fotografi.git"
-git add .
-git commit -m "feat: lengkapi alur manajemen fotografi"
-git push -u origin main
-```
+![Halaman Katalog](docs/screenshots/katalog.png)
+
+### Login/Register
+
+![Halaman Login dan Register](docs/screenshots/login-register.png)
+
+### Dashboard Admin
+
+![Dashboard Admin](docs/screenshots/dashboard-admin.png)
+
+### Galeri Preview Watermark vs Lunas
+
+![Galeri Preview Watermark dan status lunas](docs/screenshots/galeri-watermark-lunas.png)
+
+### Halaman Laporan
+
+![Halaman Laporan](docs/screenshots/laporan.png)
+
+# 8. Tautan Video Demonstrasi YouTube
+
+[Tautan Video YouTube Demonstrasi - Akan Diisi Setelah Upload]

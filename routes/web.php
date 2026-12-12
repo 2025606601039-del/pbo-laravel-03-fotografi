@@ -5,8 +5,11 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BookingWorkflowController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MediaPackageController;
+use App\Http\Controllers\MemberDashboardController;
 use App\Http\Controllers\PhotographerController;
 use App\Http\Controllers\PublicStudioController;
+use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicStudioController::class, 'index'])->name('home');
@@ -18,15 +21,22 @@ Route::get('/cek-booking', [PublicStudioController::class, 'check'])->name('book
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.store');
+    Route::get('/register', [RegistrationController::class, 'create'])->name('register');
+    Route::post('/register', [RegistrationController::class, 'store'])->name('register.store');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-Route::prefix('dashboard')->name('dashboard.')->middleware('auth')->group(function () {
+Route::get('/member/dashboard', MemberDashboardController::class)
+    ->middleware(['auth', 'role:user'])
+    ->name('member.dashboard');
+
+Route::prefix('dashboard')->name('dashboard.')->middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/', DashboardController::class)->name('index');
     Route::get('/pbo-showcase', [DashboardController::class, 'pboShowcase'])->name('pbo-showcase');
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
 
     Route::resource('packages', MediaPackageController::class)
         ->except('show')

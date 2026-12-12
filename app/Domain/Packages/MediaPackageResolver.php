@@ -5,8 +5,16 @@ namespace App\Domain\Packages;
 use App\Models\MediaPackage as MediaPackageModel;
 use InvalidArgumentException;
 
-class MediaPackageResolver
+final class MediaPackageResolver
 {
+    public static function availableCategories(): array
+    {
+        return [
+            'wedding' => 'Pernikahan',
+            'product_shoot' => 'Foto Produk',
+        ];
+    }
+
     public function resolve(MediaPackageModel $record): MediaPackage
     {
         $config = $record->config_json ?? [];

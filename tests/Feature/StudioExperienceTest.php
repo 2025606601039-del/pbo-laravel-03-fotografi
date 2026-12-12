@@ -2,12 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Packages\MediaPackageResolver;
 use App\Models\Booking;
 use App\Models\MediaPackage;
 use App\Models\Photographer;
 use App\Models\PreviewGallery;
 use App\Models\User;
-use App\Domain\Packages\MediaPackageResolver;
 use Database\Seeders\FotografiSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -127,6 +127,7 @@ class StudioExperienceTest extends TestCase
         $admin = User::factory()->create([
             'email' => 'admin@studio.test',
             'password' => 'password',
+            'role' => 'admin',
         ]);
 
         $this->post(route('login.store'), [

@@ -28,6 +28,20 @@
                     <a class="nav-link" href="{{ route('home') }}#paket"><i class="bi bi-grid"></i>Paket</a>
                     <a class="nav-link" href="{{ route('booking.check') }}"><i class="bi bi-search me-1"></i>Cek booking</a>
                     <a class="btn btn-sm btn-gold ms-lg-2" href="{{ route('home') }}#pesan"><i class="bi bi-calendar-plus me-1"></i>Pesan sesi</a>
+                    @auth
+                        @if (auth()->user()->role === 'admin')
+                            <a class="nav-link" href="{{ route('dashboard.index') }}">Dashboard admin</a>
+                        @else
+                            <a class="nav-link" href="{{ route('member.dashboard') }}">Dashboard saya</a>
+                        @endif
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button class="btn btn-sm btn-outline-secondary">Keluar</button>
+                        </form>
+                    @else
+                        <a class="nav-link" href="{{ route('login') }}">Masuk</a>
+                        <a class="nav-link" href="{{ route('register') }}">Daftar</a>
+                    @endauth
                 </div>
             </div>
         </div>

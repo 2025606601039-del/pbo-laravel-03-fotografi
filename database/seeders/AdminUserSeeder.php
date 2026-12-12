@@ -14,6 +14,16 @@ class AdminUserSeeder extends Seeder
             [
                 'name' => 'Admin Studio',
                 'password' => 'password',
+                'role' => 'admin',
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'klien@studio.test'],
+            [
+                'name' => 'Klien Studio',
+                'password' => 'password',
+                'role' => 'user',
             ]
         );
     }

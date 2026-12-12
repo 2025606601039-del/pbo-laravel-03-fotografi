@@ -12,10 +12,14 @@
         <div class="card-body">
             <div class="row g-3 align-items-end">
                 <div class="col-md-4">
+                    <label for="search" class="form-label">Cari pemesanan</label>
+                    <input id="search" name="search" value="{{ $filters['search'] ?? '' }}" class="form-control" placeholder="Kode, nama klien, paket">
+                </div>
+                <div class="col-md-2">
                     <label for="session_date" class="form-label">Tanggal sesi</label>
                     <input id="session_date" name="session_date" type="date" value="{{ $filters['session_date'] ?? '' }}" class="form-control">
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-2">
                     <label for="photographer_id" class="form-label">Fotografer</label>
                     <select id="photographer_id" name="photographer_id" class="form-select">
                         <option value="">Semua fotografer</option>
@@ -24,7 +28,7 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label for="status" class="form-label">Status</label>
                     <select id="status" name="status" class="form-select">
                         <option value="">Semua status</option>
@@ -33,9 +37,20 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="col-md-1 d-grid"><button class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Filter</button></div>
+                <div class="col-md-2">
+                    <label for="category" class="form-label">Kategori paket</label>
+                    <select id="category" name="category" class="form-select">
+                        <option value="">Semua kategori</option>
+                        @foreach ($categories as $value => $label)
+                            <option value="{{ $value }}" @selected(($filters['category'] ?? '') === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-12 d-flex gap-2">
+                    <button class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Filter</button>
+                    <a href="{{ route('dashboard.bookings.index') }}" class="btn btn-outline-secondary">Hapus filter</a>
+                </div>
             </div>
-            <a href="{{ route('dashboard.bookings.index') }}" class="small d-inline-block mt-2">Hapus filter</a>
         </div>
     </form>
 

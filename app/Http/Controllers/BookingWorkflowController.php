@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Domain\Contracts\WatermarkInterface;
-use App\Domain\Packages\MediaPackage as DomainMediaPackage;
-use App\Domain\Packages\MediaPackageResolver;
+use App\Exceptions\BookingConflictException;
+use App\Exceptions\PaymentOverlimitException;
+use App\Exceptions\RevisionQuotaExceededException;
 use App\Http\Requests\StorePaymentRequest;
 use App\Http\Requests\StorePreviewGalleryRequest;
 use App\Http\Requests\StoreRevisionRequest;
@@ -12,46 +12,27 @@ use App\Http\Requests\UpdateRevisionStatusRequest;
 use App\Models\Booking;
 use App\Models\PreviewGallery;
 use App\Models\Revision;
+use App\Services\BookingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
-use LogicException;
-use RuntimeException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class BookingWorkflowController extends Controller
 {
-    public function __construct(private readonly MediaPackageResolver $resolver) {}
+    public function __construct(private readonly BookingService $bookingService) {}
 
     public function storePreview(
         StorePreviewGalleryRequest $request,
         Booking $booking
     ): RedirectResponse {
         $data = $request->validated();
-        $path = $request->file('image')->store('previews/'.$booking->booking_code, 'public');
-
-        if ($path === false) {
-            throw new RuntimeException('Gagal menyimpan file preview ke penyimpanan publik.');
+        try {
+            $this->bookingService->uploadPreview($booking, $request->file('image'), $data['title']);
+        } catch (BookingConflictException|RevisionQuotaExceededException|PaymentOverlimitException $exception) {
+            return $this->backWithDomainError($exception);
         }
-
-        DB::transaction(function () use ($booking, $data, $path): void {
-            $lockedBooking = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
-            $domainPackage = $this->resolver->resolve($lockedBooking->mediaPackage()->firstOrFail());
-            $watermarkPackage = $this->watermarkPackage($domainPackage);
-
-            $lockedBooking->previewGalleries()->create([
-                'title' => $data['title'],
-                'file_path' => $path,
-                'watermark_text' => $watermarkPackage->getWatermarkLabel($lockedBooking->booking_code),
-                'is_watermarked' => $watermarkPackage->shouldApplyWatermark($lockedBooking->status),
-                'uploaded_at' => now(),
-            ]);
-
-            if ($lockedBooking->status === 'scheduled') {
-                $lockedBooking->update(['status' => 'preview_ready']);
-            }
-        });
 
         return back()->with('success', 'Preview berhasil diunggah ke galeri pemesanan.');
     }
@@ -78,34 +59,15 @@ class BookingWorkflowController extends Controller
     ): RedirectResponse {
         $data = $request->validated();
 
-        DB::transaction(function () use ($booking, $data): void {
-            $lockedBooking = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
-
-            if (in_array($lockedBooking->status, ['paid_off', 'cancelled'], true)) {
-                throw ValidationException::withMessages([
-                    'request_note' => 'Revisi tidak dapat diajukan untuk pemesanan yang lunas atau dibatalkan.',
-                ]);
-            }
-
-            $domainPackage = $this->resolver->resolve($lockedBooking->mediaPackage()->firstOrFail());
-            $usedCount = $lockedBooking->revisions()->count();
-
-            if ($domainPackage->remainingRevisions($usedCount) === 0) {
-                throw ValidationException::withMessages([
-                    'request_note' => 'Kuota revisi paket ini telah habis.',
-                ]);
-            }
-
-            $revisionNumber = (int) $lockedBooking->revisions()->max('revision_number') + 1;
-
-            $lockedBooking->revisions()->create([
-                'preview_gallery_id' => $data['preview_gallery_id'] ?? null,
-                'revision_number' => $revisionNumber,
-                'request_note' => $data['request_note'],
-                'status' => 'requested',
-            ]);
-            $lockedBooking->update(['status' => 'revision']);
-        });
+        try {
+            $this->bookingService->requestRevision(
+                $booking,
+                $data['request_note'],
+                $data['preview_gallery_id'] ?? null
+            );
+        } catch (BookingConflictException|RevisionQuotaExceededException|PaymentOverlimitException $exception) {
+            return $this->backWithDomainError($exception);
+        }
 
         return back()->with('success', 'Permintaan revisi berhasil diajukan.');
     }
@@ -145,47 +107,24 @@ class BookingWorkflowController extends Controller
     ): RedirectResponse {
         $data = $request->validated();
 
-        DB::transaction(function () use ($booking, $data): void {
-            $lockedBooking = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
-
-            if ($lockedBooking->status === 'cancelled') {
-                throw ValidationException::withMessages([
-                    'amount' => 'Pembayaran tidak dapat dicatat untuk pemesanan yang dibatalkan.',
-                ]);
-            }
-
-            $totalPaid = (int) $lockedBooking->payments()->sum('amount');
-            $remaining = max(0, $lockedBooking->total_price - $totalPaid);
-
-            if ($data['amount'] > $remaining) {
-                throw ValidationException::withMessages([
-                    'amount' => 'Nominal pembayaran melebihi sisa tagihan sebesar Rp '.number_format($remaining, 0, ',', '.').'.',
-                ]);
-            }
-
-            $lockedBooking->payments()->create([
-                'payment_type' => $data['payment_type'],
-                'amount' => $data['amount'],
-                'payment_method' => $data['payment_method'],
-                'paid_at' => now(),
-                'reference_code' => $data['reference_code'],
-            ]);
-
-            if ($totalPaid + (int) $data['amount'] >= $lockedBooking->total_price) {
-                $lockedBooking->update(['status' => 'paid_off']);
-                $lockedBooking->previewGalleries()->update(['is_watermarked' => false]);
-            }
-        });
+        try {
+            $this->bookingService->recordPayment($booking, $data);
+        } catch (BookingConflictException|RevisionQuotaExceededException|PaymentOverlimitException $exception) {
+            return $this->backWithDomainError($exception);
+        }
 
         return back()->with('success', 'Pembayaran berhasil dicatat.');
     }
 
-    private function watermarkPackage(DomainMediaPackage $domainPackage): WatermarkInterface
-    {
-        if (! $domainPackage instanceof WatermarkInterface) {
-            throw new LogicException('Paket domain tidak mendukung kebijakan watermark.');
-        }
+    private function backWithDomainError(
+        BookingConflictException|RevisionQuotaExceededException|PaymentOverlimitException $exception
+    ): RedirectResponse {
+        $field = match (true) {
+            $exception instanceof BookingConflictException => 'start_time',
+            $exception instanceof RevisionQuotaExceededException => 'request_note',
+            $exception instanceof PaymentOverlimitException => 'amount',
+        };
 
-        return $domainPackage;
+        return back()->withErrors([$field => $exception->getMessage()])->withInput();
     }
 }

@@ -22,7 +22,7 @@ class BookingWorkflowTest extends TestCase
     {
         parent::setUp();
 
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
     }
 
     public function test_booking_creation_uses_domain_price_and_rejects_overlapping_slots(): void

@@ -18,7 +18,7 @@ class StorePaymentRequest extends FormRequest
             'payment_type' => ['required', Rule::in(['dp', 'pelunasan'])],
             'amount' => ['required', 'integer', 'min:1'],
             'payment_method' => ['required', Rule::in(['transfer', 'qris', 'cash'])],
-            'reference_code' => ['required', 'string', 'max:255', 'unique:payments,reference_code'],
+            'reference_code' => ['nullable', 'string', 'max:255', 'unique:payments,reference_code'],
         ];
     }
 }

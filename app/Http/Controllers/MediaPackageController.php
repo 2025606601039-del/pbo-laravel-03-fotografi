@@ -6,15 +6,33 @@ use App\Domain\Packages\MediaPackageResolver;
 use App\Http\Requests\MediaPackageRequest;
 use App\Models\MediaPackage;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class MediaPackageController extends Controller
 {
     public function __construct(private readonly MediaPackageResolver $resolver) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'category' => ['nullable', Rule::in(array_keys(MediaPackageResolver::availableCategories()))],
+        ]);
+
         $packages = MediaPackage::query()
+            ->when(
+                $filters['search'] ?? null,
+                fn ($query, string $search) => $query->where(function ($matches) use ($search): void {
+                    $matches->where('name', 'like', '%'.$search.'%')
+                        ->orWhere('code', 'like', '%'.$search.'%');
+                })
+            )
+            ->when(
+                $filters['category'] ?? null,
+                fn ($query, string $category) => $query->where('package_type', $category)
+            )
             ->orderBy('package_type')
             ->orderBy('name')
             ->paginate(10)
@@ -23,7 +41,11 @@ class MediaPackageController extends Controller
                 'domain' => $this->resolver->resolve($record),
             ]);
 
-        return view('packages.index', compact('packages'));
+        return view('packages.index', [
+            'packages' => $packages,
+            'filters' => $filters,
+            'categories' => MediaPackageResolver::availableCategories(),
+        ]);
     }
 
     public function create(): View

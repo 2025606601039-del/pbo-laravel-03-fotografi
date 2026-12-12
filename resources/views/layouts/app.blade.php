@@ -42,6 +42,7 @@
                     <a class="nav-link {{ request()->routeIs('dashboard.packages.*') ? 'active' : '' }}" href="{{ route('dashboard.packages.index') }}"><i class="bi bi-camera-fill"></i>Paket Foto</a>
                     <a class="nav-link {{ request()->routeIs('dashboard.photographers.*') ? 'active' : '' }}" href="{{ route('dashboard.photographers.index') }}"><i class="bi bi-people-fill"></i>Fotografer</a>
                     <a class="nav-link {{ request()->routeIs('dashboard.bookings.*') ? 'active' : '' }}" href="{{ route('dashboard.bookings.index') }}"><i class="bi bi-calendar2-week-fill"></i>Jadwal &amp; Pemesanan</a>
+                    <a class="nav-link {{ request()->routeIs('dashboard.reports.*') ? 'active' : '' }}" href="{{ route('dashboard.reports.index') }}"><i class="bi bi-bar-chart-fill"></i>Laporan</a>
                     <a class="nav-link {{ request()->routeIs('dashboard.pbo-showcase') ? 'active' : '' }}" href="{{ route('dashboard.pbo-showcase') }}"><i class="bi bi-diagram-3-fill"></i>Arsitektur PBO</a>
                     <a class="nav-link" href="{{ route('home') }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i>Lihat situs</a>
                     <form method="POST" action="{{ route('logout') }}" class="ms-lg-2">

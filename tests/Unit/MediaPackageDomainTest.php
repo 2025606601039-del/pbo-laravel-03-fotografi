@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Domain\Packages\MediaPackageResolver;
 use App\Domain\Packages\ProductShootPackage;
 use App\Domain\Packages\WeddingPackage;
 use PHPUnit\Framework\TestCase;
@@ -45,5 +46,21 @@ class MediaPackageDomainTest extends TestCase
         $this->assertSame('diagonal_grid', $product->watermarkLayout());
         $this->assertTrue($product->shouldApplyWatermark('revision'));
         $this->assertFalse($product->shouldApplyWatermark('paid_off'));
+    }
+
+    public function test_package_setters_trait_helpers_and_category_labels_are_available(): void
+    {
+        $package = new WeddingPackage('Wedding', 1_000_000, 4, 2);
+        $package->setBasePrice(1_200_000);
+        $package->setMaxRevisions(4);
+
+        $this->assertSame(1_200_000, $package->getBasePrice());
+        $this->assertSame(4, $package->getMaxRevisions());
+        $this->assertSame('Rp 1.200.000', $package->formatRupiah(1_200_000));
+        $this->assertMatchesRegularExpression('/^TRX-\d{8}-[A-Z0-9]{8}$/', $package->generateReferenceCode());
+        $this->assertSame([
+            'wedding' => 'Pernikahan',
+            'product_shoot' => 'Foto Produk',
+        ], MediaPackageResolver::availableCategories());
     }
 }

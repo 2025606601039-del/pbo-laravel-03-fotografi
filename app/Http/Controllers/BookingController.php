@@ -3,28 +3,34 @@
 namespace App\Http\Controllers;
 
 use App\Domain\Packages\MediaPackageResolver;
+use App\Exceptions\BookingConflictException;
+use App\Exceptions\PaymentOverlimitException;
+use App\Exceptions\RevisionQuotaExceededException;
 use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
 use App\Models\MediaPackage;
 use App\Models\Photographer;
+use App\Services\BookingService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class BookingController extends Controller
 {
-    public function __construct(private readonly MediaPackageResolver $resolver) {}
+    public function __construct(
+        private readonly MediaPackageResolver $resolver,
+        private readonly BookingService $bookingService
+    ) {}
 
     public function index(Request $request): View
     {
         $filters = $request->validate([
             'session_date' => ['nullable', 'date'],
             'photographer_id' => ['nullable', 'integer', 'exists:photographers,id'],
+            'category' => ['nullable', Rule::in(array_keys(MediaPackageResolver::availableCategories()))],
+            'search' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', Rule::in([
                 'scheduled',
                 'preview_ready',
@@ -49,6 +55,23 @@ class BookingController extends Controller
                 $filters['status'] ?? null,
                 fn (Builder $query, string $status) => $query->where('status', $status)
             )
+            ->when(
+                $filters['category'] ?? null,
+                fn (Builder $query, string $category) => $query->whereHas(
+                    'mediaPackage',
+                    fn (Builder $packageQuery) => $packageQuery->where('package_type', $category)
+                )
+            )
+            ->when($filters['search'] ?? null, function (Builder $query, string $search): void {
+                $query->where(function (Builder $matches) use ($search): void {
+                    $matches
+                        ->where('booking_code', 'like', '%'.$search.'%')
+                        ->orWhere('client_name', 'like', '%'.$search.'%')
+                        ->orWhere('client_phone', 'like', '%'.$search.'%')
+                        ->orWhereHas('mediaPackage', fn (Builder $packageQuery) => $packageQuery
+                            ->where('name', 'like', '%'.$search.'%'));
+                });
+            })
             ->orderByDesc('session_date')
             ->orderByDesc('start_time')
             ->paginate(12)
@@ -62,6 +85,7 @@ class BookingController extends Controller
             'bookings' => $bookings,
             'photographers' => Photographer::orderBy('name')->get(),
             'filters' => $filters,
+            'categories' => MediaPackageResolver::availableCategories(),
         ]);
     }
 
@@ -84,45 +108,11 @@ class BookingController extends Controller
     {
         $data = $request->validated();
 
-        $booking = DB::transaction(function () use ($data): Booking {
-            Photographer::query()
-                ->whereKey($data['photographer_id'])
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            $hasConflict = Booking::query()
-                ->where('photographer_id', $data['photographer_id'])
-                ->whereDate('session_date', $data['session_date'])
-                ->where('status', '!=', 'cancelled')
-                ->where('start_time', '<', $data['end_time'])
-                ->where('end_time', '>', $data['start_time'])
-                ->exists();
-
-            if ($hasConflict) {
-                throw ValidationException::withMessages([
-                    'start_time' => 'Jadwal fotografer berbenturan dengan pemesanan lain pada tanggal dan waktu tersebut.',
-                ]);
-            }
-
-            $packageRecord = MediaPackage::findOrFail($data['media_package_id']);
-            $domainPackage = $this->resolver->resolve($packageRecord);
-
-            return Booking::create([
-                'booking_code' => 'BK-'.now()->format('Ymd').'-'.Str::upper(Str::random(6)),
-                'client_name' => $data['client_name'],
-                'client_phone' => $data['client_phone'],
-                'media_package_id' => $packageRecord->id,
-                'photographer_id' => $data['photographer_id'],
-                'session_date' => $data['session_date'],
-                'start_time' => $data['start_time'],
-                'end_time' => $data['end_time'],
-                'location' => $data['location'],
-                'total_price' => $domainPackage->calculateTotalPrice(),
-                'down_payment_amount' => $domainPackage->calculateDownPayment(),
-                'status' => 'scheduled',
-                'notes' => $data['notes'] ?? null,
-            ]);
-        });
+        try {
+            $booking = $this->bookingService->createBooking($data);
+        } catch (BookingConflictException|RevisionQuotaExceededException|PaymentOverlimitException $exception) {
+            return back()->withErrors(['start_time' => $exception->getMessage()])->withInput();
+        }
 
         if ($request->routeIs('public.bookings.store')) {
             return redirect()
