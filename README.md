@@ -7,8 +7,8 @@ Lensa Rasa Studio adalah aplikasi berbasis web untuk mengelola layanan fotografi
 # 2. Identitas Mahasiswa
 
 - **Nama:** Isnaini Maratu Choiriyah
-- **NPM:** [Isi NPM Anda]
-- **Kelas:** [Isi Kelas Anda]
+- **NPM:** [2025606601039]
+- **Kelas:** [B]
 - **Prodi:** S1 Sistem dan Teknologi Informasi - FILKOM UMPRI
 
 # 3. Teknologi yang Digunakan
