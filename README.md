@@ -139,4 +139,4 @@ Simpan gambar aplikasi di folder `docs/screenshots/`, lalu ganti nama berkas slo
 
 # 8. Tautan Video Demonstrasi YouTube
 
-[Tautan Video YouTube Demonstrasi - Akan Diisi Setelah Upload]
+[https://youtu.be/VBlqFjUd4_8 ]
