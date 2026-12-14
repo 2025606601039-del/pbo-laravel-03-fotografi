@@ -100,14 +100,16 @@ Panduan berikut menggunakan Windows PowerShell, XAMPP, dan MySQL lokal.
 
    Buka `http://127.0.0.1:8000`. Bootstrap 5.3.2 dimuat melalui CDN.
 
-**Akun demo**
+**Akun demo bawaan (hanya untuk mencoba login)**
+
+Email `@studio.test` berikut adalah akun contoh yang dibuat oleh seeder, bukan syarat atau batasan untuk mendaftar akun baru.
 
 | Role | Email | Kata sandi |
 | --- | --- | --- |
 | Admin | `admin@studio.test` | `password` |
 | User/Klien | `klien@studio.test` | `password` |
 
-Akun klien baru dapat menggunakan alamat email valid apa pun yang belum terdaftar dan kata sandi pilihan sendiri. Kata sandi harus diisi dan konfirmasinya harus sama; tidak ada batas minimal panjang.
+Saat mendaftar, klien dapat menggunakan alamat email valid apa pun yang belum terdaftar dan kata sandi pilihan sendiri. Kata sandi harus diisi dan konfirmasinya harus sama; tidak ada batas minimal panjang.
 
 Jalankan pengujian dengan `php artisan test`. Pengujian menggunakan database SQLite in-memory dan tidak memerlukan database MySQL lokal.
 
