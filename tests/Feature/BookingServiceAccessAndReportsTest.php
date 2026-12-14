@@ -72,13 +72,14 @@ class BookingServiceAccessAndReportsTest extends TestCase
     {
         $this->post(route('register.store'), [
             'name' => 'Klien Baru',
-            'email' => 'klien-baru@example.test',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
+            'email' => 'klien-baru@gmail.com',
+            'password' => 'bebas',
+            'password_confirmation' => 'bebas',
         ])->assertRedirect(route('member.dashboard'));
 
-        $client = User::where('email', 'klien-baru@example.test')->firstOrFail();
+        $client = User::where('email', 'klien-baru@gmail.com')->firstOrFail();
         $this->assertSame('user', $client->role);
+        $this->assertTrue(Hash::check('bebas', $client->password));
         $this->get(route('member.dashboard'))->assertOk();
         $this->get(route('dashboard.index'))->assertForbidden();
 

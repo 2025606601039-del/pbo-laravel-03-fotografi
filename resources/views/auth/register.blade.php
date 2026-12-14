@@ -21,10 +21,12 @@
                     <div class="mb-3">
                         <label for="email" class="form-label">Email</label>
                         <input id="email" name="email" type="email" value="{{ old('email') }}" class="form-control" autocomplete="email" required>
+                        <div class="form-text">Gunakan email valid yang belum pernah didaftarkan.</div>
                     </div>
                     <div class="mb-3">
                         <label for="password" class="form-label">Kata sandi</label>
                         <input id="password" name="password" type="password" class="form-control" autocomplete="new-password" required>
+                        <div class="form-text">Buat kata sandi sendiri, lalu masukkan ulang dengan sama persis.</div>
                     </div>
                     <div class="mb-4">
                         <label for="password_confirmation" class="form-label">Ulangi kata sandi</label>

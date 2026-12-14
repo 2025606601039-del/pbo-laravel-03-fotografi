@@ -107,6 +107,8 @@ Panduan berikut menggunakan Windows PowerShell, XAMPP, dan MySQL lokal.
 | Admin | `admin@studio.test` | `password` |
 | User/Klien | `klien@studio.test` | `password` |
 
+Akun klien baru dapat menggunakan alamat email valid apa pun yang belum terdaftar dan kata sandi pilihan sendiri. Kata sandi harus diisi dan konfirmasinya harus sama; tidak ada batas minimal panjang.
+
 Jalankan pengujian dengan `php artisan test`. Pengujian menggunakan database SQLite in-memory dan tidak memerlukan database MySQL lokal.
 
 # 7. Screenshot Tampilan Aplikasi
