@@ -18,9 +18,9 @@ class StoreBookingRequest extends FormRequest
             'client_phone' => ['required', 'string', 'max:255'],
             'media_package_id' => ['required', 'integer', 'exists:media_packages,id'],
             'photographer_id' => ['required', 'integer', 'exists:photographers,id'],
-            'session_date' => ['required', 'date'],
+            'session_date' => ['required', 'date', 'after_or_equal:today'],
             'start_time' => ['required', 'date_format:H:i'],
-            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+            'end_time' => ['required', 'date_format:H:i', 'bail', 'after:start_time'],
             'location' => ['required', 'string', 'max:255'],
             'notes' => ['nullable', 'string'],
         ];
