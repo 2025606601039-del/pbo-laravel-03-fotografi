@@ -41,7 +41,8 @@
                 </div>
                 <div class="col-md-4">
                     <label for="session_date" class="form-label">Tanggal sesi</label>
-                    <input id="session_date" name="session_date" type="date" value="{{ old('session_date') }}" class="form-control" required>
+                    <input id="session_date" name="session_date" type="date" min="{{ today()->toDateString() }}" value="{{ old('session_date') }}" class="form-control @error('session_date') is-invalid @enderror" required>
+                    @error('session_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="col-md-4">
                     <label for="start_time" class="form-label">Waktu mulai</label>

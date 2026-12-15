@@ -25,4 +25,12 @@ class StoreBookingRequest extends FormRequest
             'notes' => ['nullable', 'string'],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'session_date.after_or_equal' => 'Tanggal sesi tidak boleh sebelum hari ini.',
+            'end_time.after' => 'Waktu selesai harus lebih dari waktu mulai.',
+        ];
+    }
 }
