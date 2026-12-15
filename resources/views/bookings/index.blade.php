@@ -10,6 +10,7 @@
 
     <form method="GET" action="{{ route('dashboard.bookings.index') }}" class="card border-0 shadow-sm mb-4">
         <div class="card-body">
+            @php($activeFilterCount = collect($filters)->filter(fn ($value) => $value !== null && $value !== '')->count())
             <div class="row g-3 align-items-end">
                 <div class="col-md-4">
                     <label for="search" class="form-label">Cari pemesanan</label>
@@ -49,6 +50,9 @@
                 <div class="col-12 d-flex gap-2">
                     <button class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Filter</button>
                     <a href="{{ route('dashboard.bookings.index') }}" class="btn btn-outline-secondary">Hapus filter</a>
+                    @if ($activeFilterCount > 0)
+                        <span class="align-self-center badge text-bg-light border">{{ $activeFilterCount }} filter aktif</span>
+                    @endif
                 </div>
             </div>
         </div>
