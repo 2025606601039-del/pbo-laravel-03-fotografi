@@ -24,8 +24,8 @@ Lensa Rasa Studio adalah aplikasi berbasis web untuk mengelola layanan fotografi
 - Dua role terpisah: **Admin** dan **User/Klien**.
 - Dashboard admin untuk aktivitas studio dan dashboard klien untuk memantau pemesanan miliknya.
 - Operasi pengelolaan enam entitas utama: fotografer, paket media, pemesanan, galeri preview, revisi, dan pembayaran.
-- Validasi form, pengecekan bentrok jadwal, pembatasan kuota revisi, dan proteksi unduhan file bersih sampai pembayaran lunas.
-- Pencarian kata kunci serta filter kategori, status, dan tanggal pada katalog/pemesanan.
+- Validasi tanggal tidak boleh masa lalu, rentang waktu selesai harus setelah mulai, pengecekan bentrok jadwal, pembatasan kuota revisi, dan proteksi unduhan file bersih sampai pembayaran lunas.
+- Pencarian kata kunci serta filter kategori, status, tanggal, dan fotografer pada katalog/pemesanan, lengkap dengan ringkasan jumlah filter aktif.
 - Laporan omzet, DP, piutang, rekap paket, detail transaksi, dan cetak laporan.
 - Dynamic watermark pada galeri preview yang dibuka setelah booking lunas.
 - Dua kategori paket domain: **WeddingPackage** dan **ProductShootPackage**.
