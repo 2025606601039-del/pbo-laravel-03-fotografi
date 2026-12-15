@@ -7,6 +7,11 @@
     <div class="card border-0 shadow-sm"><div class="card-body p-4">
         <form method="POST" action="{{ route('dashboard.bookings.store') }}">
             @csrf
+            @if ($errors->any())
+                <div class="alert alert-danger" role="alert">
+                    Periksa kembali data pemesanan yang belum valid.
+                </div>
+            @endif
             <div class="row g-3">
                 <div class="col-md-6">
                     <label for="client_name" class="form-label">Nama klien</label>
@@ -46,11 +51,13 @@
                 </div>
                 <div class="col-md-4">
                     <label for="start_time" class="form-label">Waktu mulai</label>
-                    <input id="start_time" name="start_time" type="time" value="{{ old('start_time') }}" class="form-control" required>
+                    <input id="start_time" name="start_time" type="time" value="{{ old('start_time') }}" class="form-control @error('start_time') is-invalid @enderror" required>
+                    @error('start_time')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="col-md-4">
                     <label for="end_time" class="form-label">Waktu selesai</label>
-                    <input id="end_time" name="end_time" type="time" value="{{ old('end_time') }}" class="form-control" required>
+                    <input id="end_time" name="end_time" type="time" value="{{ old('end_time') }}" class="form-control @error('end_time') is-invalid @enderror" required>
+                    @error('end_time')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="col-12">
                     <label for="location" class="form-label">Lokasi sesi</label>

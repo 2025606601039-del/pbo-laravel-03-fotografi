@@ -155,6 +155,11 @@
                     <div class="card"><div class="card-body p-4">
                         <form method="POST" action="{{ route('public.bookings.store') }}" id="public-booking-form">
                             @csrf
+                            @if ($errors->any())
+                                <div class="alert alert-danger" role="alert">
+                                    Periksa kembali data pemesanan yang belum valid.
+                                </div>
+                            @endif
                             <div class="row g-3">
                                 <div class="col-md-6"><label class="form-label" for="client_name">Nama</label><input id="client_name" name="client_name" value="{{ old('client_name') }}" class="form-control" autocomplete="name" required></div>
                                 <div class="col-md-6"><label class="form-label" for="client_phone">Nomor WhatsApp</label><input id="client_phone" name="client_phone" value="{{ old('client_phone') }}" class="form-control" autocomplete="tel" required></div>
@@ -177,9 +182,9 @@
                                     </select>
                                     @if ($photographers->isEmpty())<div class="form-text text-danger">Silakan hubungi studio untuk menanyakan jadwal fotografer.</div>@endif
                                 </div>
-                                <div class="col-md-4"><label class="form-label" for="session_date">Tanggal</label><input id="session_date" name="session_date" type="date" min="{{ today()->toDateString() }}" value="{{ old('session_date') }}" class="form-control" required></div>
-                                <div class="col-md-4"><label class="form-label" for="start_time">Mulai</label><input id="start_time" name="start_time" type="time" value="{{ old('start_time') }}" class="form-control" required></div>
-                                <div class="col-md-4"><label class="form-label" for="end_time">Selesai</label><input id="end_time" name="end_time" type="time" value="{{ old('end_time') }}" class="form-control" required></div>
+                                <div class="col-md-4"><label class="form-label" for="session_date">Tanggal</label><input id="session_date" name="session_date" type="date" min="{{ today()->toDateString() }}" value="{{ old('session_date') }}" class="form-control @error('session_date') is-invalid @enderror" required>@error('session_date')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                                <div class="col-md-4"><label class="form-label" for="start_time">Mulai</label><input id="start_time" name="start_time" type="time" value="{{ old('start_time') }}" class="form-control @error('start_time') is-invalid @enderror" required>@error('start_time')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                                <div class="col-md-4"><label class="form-label" for="end_time">Selesai</label><input id="end_time" name="end_time" type="time" value="{{ old('end_time') }}" class="form-control @error('end_time') is-invalid @enderror" required>@error('end_time')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
                                 <div class="col-12"><label class="form-label" for="location">Lokasi sesi</label><input id="location" name="location" value="{{ old('location') }}" class="form-control" placeholder="Alamat studio atau lokasi pilihan" required></div>
                                 <div class="col-12"><label class="form-label" for="notes">Catatan <span class="text-secondary">(opsional)</span></label><textarea id="notes" name="notes" rows="3" class="form-control">{{ old('notes') }}</textarea></div>
                                 <div class="col-12 d-grid"><button class="btn btn-primary" @disabled($photographers->isEmpty() || $packages->isEmpty())>Kirim permintaan pemesanan</button></div>
