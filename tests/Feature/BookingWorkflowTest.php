@@ -25,6 +25,38 @@ class BookingWorkflowTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'admin']));
     }
 
+    public function test_booking_rejects_past_dates(): void
+    {
+        $package = $this->makePackage();
+        $photographer = $this->makePhotographer();
+
+        $this->from(route('dashboard.bookings.create'))
+            ->post(route('dashboard.bookings.store'), $this->bookingInput(
+                $package,
+                $photographer,
+                today()->subDay()->toDateString()
+            ))
+            ->assertRedirect(route('dashboard.bookings.create'))
+            ->assertSessionHasErrors('session_date');
+    }
+
+    public function test_booking_rejects_end_time_before_start_time(): void
+    {
+        $package = $this->makePackage();
+        $photographer = $this->makePhotographer();
+        $date = today()->addDays(2)->toDateString();
+
+        $this->from(route('dashboard.bookings.create'))
+            ->post(route('dashboard.bookings.store'), $this->bookingInput(
+                $package,
+                $photographer,
+                $date,
+                ['start_time' => '15:00', 'end_time' => '14:00']
+            ))
+            ->assertRedirect(route('dashboard.bookings.create'))
+            ->assertSessionHasErrors('end_time');
+    }
+
     public function test_booking_creation_uses_domain_price_and_rejects_overlapping_slots(): void
     {
         $package = $this->makePackage();
